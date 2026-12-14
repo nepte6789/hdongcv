@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HTCV · QR Preview Studio</title>
+<style>
+:root{--navy:#183548;--blue:#00789f;--green:#099759;--red:#c52f39;--border:#c8dbe3;--ink:#162e3b}
+*{box-sizing:border-box}body{margin:0;background:#101826;color:#edf4fc;font:14px system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,textarea,select{font:inherit}button{cursor:pointer}
+.top{height:67px;padding:0 30px;background:#152137;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #2b3b55}
+.logo{font-size:19px;font-weight:900}.logo b{background:#0b9ac6;padding:9px 11px;border-radius:9px;margin-right:12px;color:white}.top small{color:#9cb1c5;letter-spacing:.08em}
+main{display:grid;grid-template-columns:minmax(355px,38%) minmax(500px,62%);margin:auto;max-width:1700px}
+aside{padding:28px 27px;border-right:1px solid #34435b}h1{margin:5px 0;font-size:26px}.sub{color:#abb9cd;font-size:13px;line-height:1.6}
+section{margin-top:24px;border-top:1px solid #34435b;padding-top:19px}section h2{font-size:12px;color:#8ab7da;letter-spacing:.12em;margin:0 0 15px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{min-width:0;display:grid;gap:7px}.field.full{grid-column:1/-1}.field span{font-size:11px;color:#b0bfd1;font-weight:700}
+.field input,.field textarea,.field select{border:1px solid #3c4e69;background:#1b2b41;color:#f6f9fe;border-radius:8px;padding:11px;min-width:0;width:100%;outline:none}
+.field input:focus,.field textarea:focus{border-color:#26b3e2}.field textarea{resize:vertical}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:9px}.checks label{border:1px solid #3c4e69;padding:10px;background:#1b2b41;border-radius:8px;display:flex;align-items:center;gap:7px;font-size:12px}
+.actions{display:flex;flex-wrap:wrap;gap:9px}.actions button{border:1px solid #42617b;background:#233c55;color:white;border-radius:8px;padding:11px 14px;font-weight:800}.actions .primary{background:#047a9d}.actions .green{background:#147b53}
+.info{color:#b1cae0;line-height:1.7;font-size:12px;border:1px solid #365671;background:#182e45;padding:14px;border-radius:10px;margin-top:19px}
+#status{color:#87e5be;line-height:1.5;min-height:20px}
+.previewWrap{padding:27px;display:flex;flex-direction:column;align-items:center;background:radial-gradient(ellipse at 50% 35%,#263f51 0,#101928 66%);overflow:hidden}
+.pheader{width:100%;max-width:880px;display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.pheader h2{font-size:18px;margin:5px 0}.pheader small{color:#b0becc}
+#certificate{background:linear-gradient(135deg,#fff,#f8fbff);color:var(--ink);width:880px;min-height:1120px;padding:29px;border:4px solid #24485b;outline:1px solid #99b3c0;outline-offset:-20px;border-radius:34px;box-shadow:0 30px 85px #0007;position:relative;transform-origin:top center}
+.paperHead{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #bed2df;padding:10px 8px 19px;align-items:center}
+.headLeft{display:flex;align-items:center;gap:13px}.bigLogo{background:linear-gradient(125deg,#008fbd,#075179);border-radius:17px;color:#fff;font-weight:900;font-size:35px;padding:15px 18px}
+.headMeta b{font-size:19px}.headMeta small{display:block;color:#3782a0;letter-spacing:.1em;font-weight:800}
+.headRight{text-align:right;font-size:12px;color:#566f7c;max-width:320px}.headRight strong{display:block;font-size:14px;color:#294556}
+.pair{margin:14px 7px;border:1px solid #a0c7d3;border-radius:23px;display:inline-flex;padding:8px 16px;font-weight:900;background:#eaf7ff;color:#31586c}
+.hero{margin:18px 5px 28px;text-align:center;background:#ecf7ff;border:1px solid #bdd7e3;border-radius:24px;padding:18px}.hero h2{margin:0 0 5px;font-size:29px;letter-spacing:.01em}.hero p{margin:0;font-size:14px;color:#5c6e7e}
+.paperRows{border:1px solid #d8e4eb;border-radius:23px;padding:13px;background:#f9fcff}
+.paperRow{display:grid;grid-template-columns:44px 1.3fr 1fr 175px;gap:10px;align-items:center;border:1px solid #d4e2e9;border-radius:19px;padding:13px;margin-bottom:11px;min-height:80px;background:white}
+.paperRow:last-child{margin:0}.symbol{width:41px;height:41px;display:grid;place-items:center;color:white;font-size:25px;font-weight:900;border-radius:50%}.symbol.good{background:#00a55a}.symbol.bad{background:#d42939}
+.stepTitle{font-size:16px;font-weight:850;line-height:1.35}.stepVal{font-size:14px;border:1px solid #9dc4d3;min-height:37px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:6px 10px;overflow-wrap:anywhere}
+.stepPill{font-weight:800;text-align:center;border-radius:24px;padding:10px;font-size:13px}.stepPill.good{background:#ddfce9;color:#047e49}.stepPill.bad{background:#ffe3e8;color:#a82e41}
+.dateRow{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:19px 4px 12px}.dateRow b{font-size:14px}.dateRow span{border:1px solid #d0e2e6;border-radius:9px;padding:11px;font-weight:700;background:white}.dateRow em{font-style:normal;background:#e7fff4;color:#14835e;padding:11px;border-radius:12px;font-weight:850}
+.bar{height:14px;border-radius:20px;background:#d5e3f4;margin:8px 5px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#14b56f,#007b72)}
+.notice{color:#a14546;background:#ffe9eb;border:1px solid #fad7dc;border-radius:20px;text-align:center;font-size:13px;font-weight:850;padding:14px;margin:15px 4px 20px}
+.paperFoot{border-top:1px solid #c6d9e4;padding:24px 7px 4px;display:grid;grid-template-columns:170px 1fr;gap:21px;align-items:center}
+#qr{background:white;border:2px solid #274659;border-radius:16px;padding:10px;width:164px;min-height:164px;display:flex;align-items:center;justify-content:center}
+#qr img{width:140px;height:140px;image-rendering:pixelated}
+.verifyDetails{font-size:13px;line-height:1.8;color:#435b68}.verifyDetails strong{color:#1c4356;overflow-wrap:anywhere}.verifyDetails code{background:#edf5fa;padding:4px 6px;border-radius:5px;overflow-wrap:anywhere}.sealLabel{position:absolute;bottom:9px;right:25px;font-size:12px;color:#657f8f;font-weight:700}
+.previewMark{position:absolute;top:0;left:0;right:0;text-align:center;font-size:12px;font-weight:900;letter-spacing:.12em;background:#fff3ce;border-radius:24px 24px 0 0;padding:6px;color:#865a0a}
+#verifyScreen{display:none;max-width:600px;margin:80px auto;padding:34px;background:#fff;color:#182d42;border-radius:17px;box-shadow:0 18px 60px #0005}#verifyScreen h1{font-size:25px}#verifyScreen .warning{padding:16px;background:#fff0d9;border:1px solid #ebbb74;color:#7a4c18;border-radius:12px;line-height:1.7}
+@media(max-width:1200px){main{grid-template-columns:1fr}.previewWrap{overflow:auto}aside{border-right:0;border-bottom:1px solid #34435b}}
+@media(max-width:940px){#certificate{zoom:.7}}
+@media(max-width:620px){.top{padding:0 15px}.top small{display:none}aside{padding:20px 16px}.previewWrap{padding:20px 5px}#certificate{zoom:.43}.pheader{padding:0 15px}}
+@media print{@page{size:880px 1120px;margin:0}.top,aside,.pheader{display:none}main{display:block}.previewWrap{padding:0;display:block;background:#fff}#certificate{zoom:1;box-shadow:none;border-radius:0;outline:0}body{background:#fff}}
+</style>
+</head>
+<body>
+<div id="verifyScreen"><h1>Kiểm tra mã QR thử nghiệm</h1><p id="verifyCode"></p><div class="warning"><b>Chưa xác thực.</b> Đây là mã sinh từ công cụ dựng giao diện HTCV. Trang không có dữ liệu đối chiếu từ tổ chức phát hành hoặc cơ quan quản lý và không xác nhận quyền lợi, cấp VIP hay giao dịch tài chính.</div><p><a href="./">Quay về công cụ thiết kế</a></p></div>
+<div id="editor">
+<header class="top"><div class="logo"><b>H</b>HTCV · QR Preview Studio</div><small>THIẾT KẾ GIAO DIỆN · CHƯA XÁC THỰC</small></header>
+<main><aside><h1>Thiết kế phiếu QR</h1><p class="sub">Nhập nội dung bên trái, xem trước phiếu dạng dọc bên phải. Mỗi lần bấm tạo mã sẽ sinh một mã mới.</p>
+<section><h2>01 / THÔNG TIN</h2><div class="fields">
+<label class="field"><span>Tên trang / hệ thống</span><input id="site" value="V79"></label>
+<label class="field"><span>Trang chuyển đi</span><input id="from" value="PP88"></label>
+<label class="field"><span>Tên tài khoản</span><input id="account" value="duy200619"></label>
+<label class="field"><span>Máy chủ liên kết</span><input id="server" value="Máy chủ quốc tế"></label>
+<label class="field"><span>Cấp VIP</span><input id="vip" value="VIP 3"></label>
+<label class="field"><span>Ngày giờ</span><input id="date" type="datetime-local" step="1"></label>
+<label class="field full"><span>Ghi chú</span><textarea id="note" rows="2">Thực hiện các bước còn lại để hoàn tất quy trình.</textarea></label>
+</div></section>
+<section><h2>02 / 4 BƯỚC HIỂN THỊ</h2><div class="checks">
+<label><input type="checkbox" id="done0" checked>Bước 1 hoàn thành</label>
+<label><input type="checkbox" id="done1" checked>Bước 2 hoàn thành</label>
+<label><input type="checkbox" id="done2">Bước 3 hoàn thành</label>
+<label><input type="checkbox" id="done3">Bước 4 hoàn thành</label>
+</div></section>
+<section><h2>03 / MÃ QR VÀ XUẤT ẢNH</h2>
+<div class="field"><span>Mã hồ sơ thử nghiệm</span><input id="code" readonly></div>
+<div class="actions" style="margin-top:13px">
+<button class="primary" id="newCode">Tạo mã QR mới</button>
+<button class="green" id="download">Tải ảnh PNG</button>
+<button id="copy">Copy ảnh</button>
+<button id="print">In / Lưu PDF</button>
+</div><p id="status" role="status" aria-live="polite"></p>
+<div class="info"><b>QR dùng để mở trang kiểm tra mã mẫu.</b> Mã khác nhau mỗi lần tạo, nhưng không phải mã xác thực chính thức. Muốn kiểm chứng hồ sơ giữa nhiều thiết bị cần dịch vụ lưu trữ và xác thực phía máy chủ. Không sử dụng mẫu này để chứng minh cấp phép, chuyển VIP hoặc giải ngân thật.</div>
+</section></aside>
+<div class="previewWrap"><div class="pheader"><div><small>XEM TRƯỚC TRỰC TIẾP</small><h2>Phiếu thông tin & QR</h2></div><small>880 × 1120 px</small></div>
+<div id="certificate"><div class="previewMark">BẢN THIẾT KẾ · KHÔNG PHẢI CHỨNG NHẬN CHÍNH THỨC</div>
+<div class="paperHead"><div class="headLeft"><div class="bigLogo" id="previewSiteLogo">V79</div><div class="headMeta"><small>HTCV PREVIEW PORTAL</small><b id="previewSite">Hệ thống V79</b></div></div><div class="headRight"><strong>GIAO DIỆN THỬ NGHIỆM</strong><div>Không liên kết cơ quan cấp phép</div><div>MÃ THỬ NGHIỆM: HTCV</div></div></div>
+<div class="pair" id="pair">PP88 → V79</div>
+<div class="hero"><h2>PHIẾU THEO DÕI CHUYỂN ĐỔI VIP</h2><p>Thông tin do người dùng nhập · chưa được xác minh</p></div>
+<div class="paperRows" id="paperRows"></div>
+<div class="dateRow"><b>◷ Ngày ghi nhận:</b><span id="dateView"></span><em id="count">2 / 4 bước</em></div>
+<div class="bar"><i id="barProgress" style="width:50%"></i></div>
+<div class="notice" id="noteView"></div>
+<div class="paperFoot"><div><div id="qr"></div><p style="font-size:10px;text-align:center">QUÉT QR XEM MÃ THỬ NGHIỆM</p></div><div class="verifyDetails"><b>MÃ TRA CỨU:</b><p><code id="verifyCodePreview"></code></p><p>Quét QR để mở trang kiểm tra mã do ứng dụng tạo. <b>Không xác nhận giao dịch hoặc quyền lợi.</b></p><p>HTCV • Demo verification</p></div></div>
+<div class="sealLabel">HTCV / DESIGN PREVIEW</div>
+</div></div></main></div>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script>
+(function(){
+ const params=new URLSearchParams(location.search);
+ if(params.has('verify')){
+   document.getElementById('editor').style.display='none';
+   document.getElementById('verifyScreen').style.display='block';
+   document.getElementById('verifyCode').textContent='Mã được quét: '+String(params.get('verify')).slice(0,100);
+   return;
+ }
+ const ids=['site','from','account','server','vip','date','note','done0','done1','done2','done3'];
+ const get=id=>document.getElementById(id);
+ const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const fmt=x=>{const m=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(x||'');return m?m[3]+'/'+m[2]+'/'+m[1]+' '+m[4]+':'+m[5]+':'+(m[6]||'00'):'—';};
+ const now=new Date();get('date').value=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,19);
+ let token='';
+ function newToken(){
+   const bytes=new Uint8Array(12);crypto.getRandomValues(bytes);
+   token='HTCV-'+Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();
+   get('code').value=token;render();
+ }
+ function qr(){
+   const base='https://nepte6789.github.io/hdongcv/';
+   const url=base+'?verify='+encodeURIComponent(token);
+   const q=get('qr');q.innerHTML='';
+   if(typeof QRCode==='undefined'){q.textContent='Cần kết nối Internet để tải thư viện QR';return;}
+   new QRCode(q,{text:url,width:140,height:140,colorDark:'#142f42',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+ }
+ function render(){
+   const site=get('site').value.trim()||'SITE';
+   get('previewSiteLogo').textContent=site.slice(0,6);
+   get('previewSite').textContent='Hệ thống '+site;
+   get('pair').textContent=(get('from').value||'—')+' → '+site;
+   get('dateView').textContent=fmt(get('date').value);
+   get('noteView').textContent=get('note').value;
+   const names=['Tên tài khoản '+site,'Tài khoản liên kết máy chủ','Hoàn tất thông tin tài khoản','Hoàn tất hồ sơ'];
+   const values=[get('account').value,get('server').value,get('vip').value,'—'];
+   const count=[0,1,2,3].filter(i=>get('done'+i).checked).length;
+   get('count').textContent=count+' / 4 bước';
+   get('barProgress').style.width=25*count+'%';
+   get('verifyCodePreview').textContent=token;
+   get('paperRows').innerHTML=names.map((name,i)=>{
+     const done=get('done'+i).checked;
+     const cls=done?'good':'bad';
+     return '<div class="paperRow"><span class="symbol '+cls+'">'+(done?'✓':'−')+'</span><div class="stepTitle">Bước '+(i+1)+': '+esc(name)+'</div><div class="stepVal">'+esc(values[i]||'—')+'</div><span class="stepPill '+cls+'">'+(done?'Hoàn thành':'Chưa hoàn thành')+'</span></div>';
+   }).join('');
+   qr();
+ }
+ ids.forEach(id=>get(id).addEventListener('input',render));
+ get('newCode').onclick=newToken;
+ get('print').onclick=()=>window.print();
+ async function exportBlob(){
+   if(typeof html2canvas!=='function')throw Error('Không tải được thư viện xuất ảnh. Hãy kết nối Internet.');
+   if(document.fonts)await document.fonts.ready;
+   const canvas=await html2canvas(get('certificate'),{scale:2,backgroundColor:'#ffffff',width:880,height:1120,scrollX:0,scrollY:0,onclone:doc=>{const el=doc.getElementById('certificate');el.style.zoom='1';el.style.boxShadow='none';el.style.transform='none';}});
+   return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('Xuất ảnh thất bại')),'image/png'));
+ }
+ const status=t=>get('status').textContent=t;
+ get('download').onclick=async()=>{try{status('Đang tạo ảnh...');const b=await exportBlob();const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=token+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),30000);status('Đã tạo ảnh PNG.');}catch(e){status(e.message);}};
+ get('copy').onclick=async()=>{try{if(!navigator.clipboard?.write||!window.ClipboardItem)throw Error('Clipboard cần localhost/HTTPS và Chrome/Edge.');status('Đang copy...');const b=await exportBlob();await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);status('Đã copy ảnh.');}catch(e){status(e.message);}};
+ newToken();
+})();
+</script>
+</body></html>
