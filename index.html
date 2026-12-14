@@ -68,10 +68,10 @@ section{margin-top:24px;border-top:1px solid #34435b;padding-top:19px}section h2
 <label><input type="checkbox" id="done2">Bước 3 hoàn thành</label>
 <label><input type="checkbox" id="done3">Bước 4 hoàn thành</label>
 </div></section>
-<section><h2>03 / MÃ QR VÀ XUẤT ẢNH</h2>
+<section><h2>KẾT NỐI SUPABASE</h2><div class="fields"><label class="field full"><span>Publishable key</span><input id="sbKey" placeholder="sb_publishable_..." autocomplete="off"></label><label class="field"><span>Email quản trị</span><input id="sbEmail" type="email"></label><label class="field"><span>Mật khẩu app</span><input id="sbPassword" type="password"></label></div><div class="actions" style="margin-top:12px"><button id="sbLogin">Đăng nhập</button><button id="sbLogout">Đăng xuất</button></div><p id="sbState">Chưa đăng nhập</p></section><section><h2>03 / MÃ QR VÀ XUẤT ẢNH</h2>
 <div class="field"><span>Mã hồ sơ thử nghiệm</span><input id="code" readonly></div>
 <div class="actions" style="margin-top:13px">
-<button class="primary" id="newCode">Tạo mã QR mới</button>
+<button class="primary" id="newCode">Tạo & lưu ảnh QR</button><button id="openShared" disabled>Mở ảnh đã lưu</button>
 <button class="green" id="download">Tải ảnh PNG</button>
 <button id="copy">Copy ảnh</button>
 <button id="print">In / Lưu PDF</button>
@@ -87,9 +87,10 @@ section{margin-top:24px;border-top:1px solid #34435b;padding-top:19px}section h2
 <div class="dateRow"><b>◷ Ngày ghi nhận:</b><span id="dateView"></span><em id="count">2 / 4 bước</em></div>
 <div class="bar"><i id="barProgress" style="width:50%"></i></div>
 <div class="notice" id="noteView"></div>
-<div class="paperFoot"><div><div id="qr"></div><p style="font-size:10px;text-align:center">QUÉT QR XEM MÃ THỬ NGHIỆM</p></div><div class="verifyDetails"><b>MÃ TRA CỨU:</b><p><code id="verifyCodePreview"></code></p><p>Quét QR để mở trang kiểm tra mã do ứng dụng tạo. <b>Không xác nhận giao dịch hoặc quyền lợi.</b></p><p>HTCV • Demo verification</p></div></div>
+<div class="paperFoot"><div><div id="qr"></div><p style="font-size:10px;text-align:center">QUÉT QR XEM BẢN THIẾT KẾ</p></div><div class="verifyDetails"><b>MÃ TRA CỨU:</b><p><code id="verifyCodePreview"></code></p><p>Quét QR để mở ảnh xem trước đã lưu (nếu còn hạn). <b>Không xác nhận giao dịch hoặc quyền lợi.</b></p><p>HTCV • Demo verification</p></div></div>
 <div class="sealLabel">HTCV / DESIGN PREVIEW</div>
 </div></div></main></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script>
@@ -106,16 +107,16 @@ section{margin-top:24px;border-top:1px solid #34435b;padding-top:19px}section h2
  const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const fmt=x=>{const m=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(x||'');return m?m[3]+'/'+m[2]+'/'+m[1]+' '+m[4]+':'+m[5]+':'+(m[6]||'00'):'—';};
  const now=new Date();get('date').value=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,19);
- let token='';
+ let token='', sharedUrl='', client=null, busy=false;
  function newToken(){
    const bytes=new Uint8Array(12);crypto.getRandomValues(bytes);
    token='HTCV-'+Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();
    get('code').value=token;render();
  }
  function qr(){
-   const base='https://nepte6789.github.io/hdongcv/';
-   const url=base+'?verify='+encodeURIComponent(token);
+   const url=sharedUrl;
    const q=get('qr');q.innerHTML='';
+   if(!url){q.textContent='QR chưa được tạo';return;}
    if(typeof QRCode==='undefined'){q.textContent='Cần kết nối Internet để tải thư viện QR';return;}
    new QRCode(q,{text:url,width:140,height:140,colorDark:'#142f42',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
  }
@@ -139,8 +140,31 @@ section{margin-top:24px;border-top:1px solid #34435b;padding-top:19px}section h2
    }).join('');
    qr();
  }
- ids.forEach(id=>get(id).addEventListener('input',render));
- get('newCode').onclick=newToken;
+ ids.forEach(id=>get(id).addEventListener('input',()=>{sharedUrl='';get('openShared').disabled=true;render();}));
+ get('sbLogin').onclick=async()=>{try{
+ if(!window.supabase)throw Error('Không tải được thư viện Supabase');
+ const key=get('sbKey').value.trim();if(!key.startsWith('sb_publishable_'))throw Error('Nhập đầy đủ publishable key');
+ client=window.supabase.createClient('https://bxxrwfgilnfokjmrsidm.supabase.co',key,{auth:{persistSession:false,autoRefreshToken:true}});
+ const {data,error}=await client.auth.signInWithPassword({email:get('sbEmail').value,password:get('sbPassword').value});if(error)throw error;
+ get('sbPassword').value='';get('sbState').textContent='Đã đăng nhập: '+data.user.email;
+ }catch(e){client=null;get('sbState').textContent=e.message;}};
+ get('sbLogout').onclick=async()=>{if(client)await client.auth.signOut();client=null;get('sbState').textContent='Chưa đăng nhập';};
+ get('openShared').onclick=()=>{if(sharedUrl)window.open(sharedUrl,'_blank','noopener,noreferrer');};
+ get('newCode').onclick=async()=>{
+ if(busy)return;
+ if(!client){status('Đăng nhập Supabase trước.');return;}
+ if(typeof QRCode==='undefined'){status('Không tải được thư viện QR.');return;}
+ if(!confirm('Lưu bản thiết kế lên Storage và tạo liên kết chia sẻ 24 giờ? Ai có liên kết đều có thể xem ảnh. Chỉ dùng dữ liệu được phép chia sẻ.'))return;
+ busy=true;const controls=Array.from(document.querySelectorAll('aside input,aside textarea,aside button'));controls.forEach(x=>x.disabled=true);
+ try{sharedUrl='';newToken();status('Đang lưu ảnh xem trước...');
+ const blob=await exportBlob();const path=token+'.png';
+ const bucket=client.storage.from('previews');
+ const {error}=await bucket.upload(path,blob,{contentType:'image/png',upsert:false});if(error)throw error;
+ const signed=await bucket.createSignedUrl(path,86400);if(signed.error)throw signed.error;
+ sharedUrl=signed.data.signedUrl;render();status('Đã lưu ảnh và tạo QR có hạn 24 giờ. Ảnh trên Storage là bản trước khi chèn QR.');
+ }catch(e){sharedUrl='';render();status('Lỗi: '+e.message);}
+ finally{busy=false;controls.forEach(x=>x.disabled=false);get('openShared').disabled=!sharedUrl;}
+ };
  get('print').onclick=()=>window.print();
  async function exportBlob(){
    if(typeof html2canvas!=='function')throw Error('Không tải được thư viện xuất ảnh. Hãy kết nối Internet.');
@@ -150,7 +174,7 @@ section{margin-top:24px;border-top:1px solid #34435b;padding-top:19px}section h2
  }
  const status=t=>get('status').textContent=t;
  get('download').onclick=async()=>{try{status('Đang tạo ảnh...');const b=await exportBlob();const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=token+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(u),30000);status('Đã tạo ảnh PNG.');}catch(e){status(e.message);}};
- get('copy').onclick=async()=>{try{if(!navigator.clipboard?.write||!window.ClipboardItem)throw Error('Clipboard cần localhost/HTTPS và Chrome/Edge.');status('Đang copy...');const b=await exportBlob();await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);status('Đã copy ảnh.');}catch(e){status(e.message);}};
+ get('copy').onclick=async()=>{try{if(!navigator.clipboard?.write||!window.ClipboardItem)throw Error('Clipboard cần localhost/HTTPS và Chrome/Edge.');status('Đang copy...');await navigator.clipboard.write([new ClipboardItem({'image/png':exportBlob()})]);status('Đã copy ảnh.');}catch(e){status(e.message);}};
  newToken();
 })();
 </script>
