@@ -46,6 +46,22 @@ section{margin-top:24px;border-top:1px solid #34435b;padding-top:19px}section h2
 @media(max-width:940px){#certificate{zoom:.7}}
 @media(max-width:620px){.top{padding:0 15px}.top small{display:none}aside{padding:20px 16px}.previewWrap{padding:20px 5px}#certificate{zoom:.43}.pheader{padding:0 15px}}
 @media print{@page{size:880px 1120px;margin:0}.top,aside,.pheader{display:none}main{display:block}.previewWrap{padding:0;display:block;background:#fff}#certificate{zoom:1;box-shadow:none;border-radius:0;outline:0}body{background:#fff}}
+#qr {
+    width: 320px;
+    min-height: 320px;
+    padding: 20px;
+    background: #ffffff;
+}
+
+#qr img, #qr canvas {
+    width: 280px;
+    height: 280px;
+    image-rendering: pixelated;
+}
+
+.paperFoot {
+    grid-template-columns: 320px 1fr;
+}
 </style>
 </head>
 <body>
@@ -118,7 +134,14 @@ section{margin-top:24px;border-top:1px solid #34435b;padding-top:19px}section h2
    const q=get('qr');q.innerHTML='';
    if(!url){q.textContent='QR chưa được tạo';return;}
    if(typeof QRCode==='undefined'){q.textContent='Cần kết nối Internet để tải thư viện QR';return;}
-   new QRCode(q,{text:url,width:140,height:140,colorDark:'#142f42',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+   new QRCode(q, {
+    text: url,
+    width: 280,
+    height: 280,
+    colorDark: '#000000',
+    colorLight: '#ffffff',
+    correctLevel: QRCode.CorrectLevel.L
+});
  }
  function render(){
    const site=get('site').value.trim()||'SITE';
