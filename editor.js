@@ -41,7 +41,7 @@ function nextCode(bytes, previous){
   let code;
   do {
     const data=crypto.getRandomValues(new Uint8Array(bytes));
-    code='DEMO-'+Array.from(data,n=>n.toString(16).padStart(2,'0')).join('').toUpperCase();
+    code=Array.from(data,n=>n.toString(16).padStart(2,'0')).join('').toUpperCase();
   } while(code===previous);
   return code;
 }
@@ -67,8 +67,8 @@ function render(){
   write('HỆ THỐNG '+site,248,144,28,320,navy,700,'left');
   box(76,205,265,56,28,'#e8f7ff','#b5d3df');
   write(get('old').value+'   →   '+site,208,235,26,238,blue);
-  write('BẢN XEM TRƯỚC',1000,92,25,430,'#886c3e',700,'right');
-  write('CHƯA XÁC THỰC',1000,143,35,430,red,700,'right');
+  box(471,89,533,74,14,'#ffebec');
+  write('BẢN XEM TRƯỚC · CHƯA XÁC THỰC',737,127,28,507,red);
   write('MÃ IP:',700,227,25,115,navy,700,'right');
   box(718,198,284,56,17,navy);
   write(ip,860,228,29,260,'#ffe6ad');
@@ -106,18 +106,8 @@ function render(){
   }
   box(78,1594,924,2,0,'#d3dee6');
   if(qr.naturalWidth)ctx.drawImage(qr,88,1620,231,231);
-  write('MÃ ĐỐI SOÁT:',355,1706,25,360,navy,700,'left');
-  write(reference,355,1751,29,360,navy,700,'left','"Courier New", "Liberation Mono", monospace');
-  ctx.save();
-  ctx.translate(864,1738);
-  ctx.rotate(-0.17);
-  box(-108,-108,216,216,108,'transparent',red,5);
-  box(-97,-97,194,194,97,'transparent',red,2);
-  write('BẢN MẪU',0,-57,22,150,red);
-  box(-134,-28,268,56,8,'#fffafa',red,4);
-  write('CHƯA XÁC THỰC',0,2,26,249,red);
-  write('DEMO',0,61,23,126,red);
-  ctx.restore();
+  write('MÃ ĐỐI SOÁT:',374,1703,27,580,navy,700,'left');
+  write(reference,374,1761,42,580,navy,700,'left','"Courier New", "Liberation Mono", monospace');
 }
 const message=document.querySelector('output');
 document.querySelector('form').oninput=()=>{message.textContent='';render()};
