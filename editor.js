@@ -37,6 +37,21 @@ function tick(x,y,color){
   ctx.moveTo(x-12,y);ctx.lineTo(x-4,y+8);ctx.lineTo(x+13,y-10);
   ctx.strokeStyle=color;ctx.lineWidth=5;ctx.stroke();
 }
+function nextCode(bytes, previous){
+  let code;
+  do {
+    const data=crypto.getRandomValues(new Uint8Array(bytes));
+    code='DEMO-'+Array.from(data,n=>n.toString(16).padStart(2,'0')).join('').toUpperCase();
+  } while(code===previous);
+  return code;
+}
+let ip=nextCode(3), reference=nextCode(6);
+get('newCodes').onclick=()=>{
+  ip=nextCode(3,ip);
+  reference=nextCode(6,reference);
+  render();
+  message.textContent='';
+};
 function render(){
   const site=get('site').value.trim()||'V79';
   const done=labels.map((_,i)=>get('status'+i).selectedIndex);
@@ -50,10 +65,14 @@ function render(){
   write(site,152,130,50,136,'white');
   write('VIP PORTAL',248,105,22,210,blue,700,'left','"Courier New", "Liberation Mono", monospace');
   write('HỆ THỐNG '+site,248,144,28,320,navy,700,'left');
-  box(674,98,328,62,31,'#e8f7ff','#b5d3df');
-  write(get('old').value+'   →   '+site,838,131,28,300,blue);
-  box(76,215,928,65,12,'#ffebec');
-  write('BẢN XEM TRƯỚC · CHƯA XÁC THỰC',540,249,30,885,red);
+  box(76,205,265,56,28,'#e8f7ff','#b5d3df');
+  write(get('old').value+'   →   '+site,208,235,26,238,blue);
+  write('BẢN XEM TRƯỚC',1000,92,25,430,'#886c3e',700,'right');
+  write('CHƯA XÁC THỰC',1000,143,35,430,red,700,'right');
+  write('MÃ IP:',700,227,25,115,navy,700,'right');
+  box(718,198,284,56,17,navy);
+  write(ip,860,228,29,260,'#ffe6ad');
+  box(76,282,928,2,0,'#d3dee6');
   box(76,308,928,158,30,'#eaf6ff','#c4d7e2');
   write('CHỨNG THỰC CHUYỂN ĐỔI VIP '+site,540,363,43,890);
   write('Xác nhận điều kiện kích hoạt đặc quyền hội viên & giải ngân liên máy chủ',540,418,26,890,navy,400);
@@ -87,8 +106,18 @@ function render(){
   }
   box(78,1594,924,2,0,'#d3dee6');
   if(qr.naturalWidth)ctx.drawImage(qr,88,1620,231,231);
-  write('MÃ ĐỐI SOÁT: '+site+'-INTL-B37070ED025F',360,1708,26,620,navy,700,'left','"Courier New", "Liberation Mono", monospace');
-  write('BẢN XEM TRƯỚC · CHƯA XÁC THỰC',360,1772,28,616,red,700,'left');
+  write('MÃ ĐỐI SOÁT:',355,1706,25,360,navy,700,'left');
+  write(reference,355,1751,29,360,navy,700,'left','"Courier New", "Liberation Mono", monospace');
+  ctx.save();
+  ctx.translate(864,1738);
+  ctx.rotate(-0.17);
+  box(-108,-108,216,216,108,'transparent',red,5);
+  box(-97,-97,194,194,97,'transparent',red,2);
+  write('BẢN MẪU',0,-57,22,150,red);
+  box(-134,-28,268,56,8,'#fffafa',red,4);
+  write('CHƯA XÁC THỰC',0,2,26,249,red);
+  write('DEMO',0,61,23,126,red);
+  ctx.restore();
 }
 const message=document.querySelector('output');
 document.querySelector('form').oninput=()=>{message.textContent='';render()};
