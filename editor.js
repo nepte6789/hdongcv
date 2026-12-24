@@ -63,17 +63,42 @@ function paintGroup(selector, draw){
 function drawHeaderRight(){
   get('previewIp').textContent=ip;
   paintGroup('.preview-header-right',()=>{
-    box(117,25,703,74,14,'#ffebec');
-    write(get('previewNotice').textContent,468,63,35,670,red);
-    write(get('ipLabel').textContent,516,163,25,115,navy,700,'right');
-    box(534,134,284,56,17,navy);
-    write(get('previewIp').textContent,676,164,29,260,'#ffe6ad');
+    box(115,0,703,46,12,'#ffebec');
+    write(get('previewNotice').textContent,466,24,26,675,red);
+    write('○  LICENSED & REGULATED BY',818,71,24,780,'#927b54',700,'right');
+    write('Isle of Man GSC (Gambling Supervision Commission)',818,106,29,800,navy,700,'right');
+    write('ISLE OF MAN • BRITISH CROWN DEPENDENCY',818,141,21,790,'#687580',700,'right','monospace');
+    write(get('ipLabel').textContent,516,184,24,115,navy,700,'right');
+    box(534,158,284,50,17,navy);
+    write(ip,676,185,28,260,'#ffe6ad');
   });
 }
+
 function drawFooterRight(){
   get('previewReference').textContent=reference;
   paintGroup('.preview-footer-right',()=>{
-    write(get('previewReference').textContent,798,143,46,650,navy,700,'right','"Courier New", "Liberation Mono", monospace');
+    box(-260,81,490,122,24,'#edf6fc','#c4d7e2');
+    write('MÃ ĐỐI SOÁT:',-15,119,25,450,navy);
+    write(reference,-15,166,37,450,navy,700,'center','monospace');
+
+    ctx.save();
+    ctx.translate(405,140);
+    ctx.rotate(-0.20);
+    ctx.globalAlpha=0.78;
+    for(const r of [115,106,73]){
+      ctx.beginPath();
+      ctx.arc(0,0,r,0,2*Math.PI);
+      ctx.strokeStyle='#a32632';
+      ctx.lineWidth=r===115?5:2;
+      ctx.setLineDash(r===106?[5,4]:[]);
+      ctx.stroke();
+    }
+    write('★',0,-46,30,50,red);
+    write('★',0,48,23,50,red);
+    box(-101,-22,202,44,6,'white',red,3);
+    write('CHƯA XÁC THỰC',0,2,20,190,red);
+    ctx.restore();
+    write('GIÁM ĐỐC THẨM ĐỊNH QUỐC TẾ',838,220,24,465,navy,700,'right');
   });
 }
 function render(){
@@ -126,8 +151,6 @@ function render(){
   }
   box(78,1594,1380,2,0,'#d3dee6');
   if(qr.naturalWidth)ctx.drawImage(qr,88,1620,231,231);
-  box(360,1675,1095,122,24,'#edf6fc','#c4d7e2');
-  write('MÃ ĐỐI SOÁT:',393,1737,34,325,navy,700,'left');
   drawFooterRight();
 }
 const message=document.querySelector('output');
