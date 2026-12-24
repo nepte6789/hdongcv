@@ -63,7 +63,7 @@ function drawHeaderRight(){
   get('previewIp').textContent=ip;
   paintGroup('.preview-header-right',()=>{
     box(115,0,703,46,12,'#ffebec');
-    write(get('previewNotice')?.textContent?.trim() || 'BẢN XEM TRƯỚC · CHƯA XÁC THỰC',466,24,26,675,red);
+    write(get('previewNotice')?.textContent?.trim() || 'CẬP NHẬT QUÁ TRÌNH THEO THỜI GIAN THỰC',466,24,26,675,red);
     write('○  LICENSED & REGULATED BY',818,71,24,780,'#927b54',700,'right');
     write('Isle of Man GSC (Gambling Supervision Commission)',818,106,29,800,navy,700,'right');
     write('ISLE OF MAN • BRITISH CROWN DEPENDENCY',818,141,21,790,'#687580',700,'right','monospace');
@@ -74,8 +74,11 @@ function drawHeaderRight(){
 }
 
 function drawFooterRight(){
-  get('previewReference').textContent=reference;
+  get('previewReference').textContent = reference;
+
   paintGroup('.preview-footer-right',()=>{
+
+    // MÃ ĐỐI SOÁT
     box(-260,81,490,122,24,'#edf6fc','#c4d7e2');
     write('MÃ ĐỐI SOÁT:',-15,119,25,450,navy);
     write(reference,-15,166,37,450,navy,700,'center','monospace');
@@ -83,21 +86,107 @@ function drawFooterRight(){
     ctx.save();
     ctx.translate(405,140);
     ctx.rotate(-0.20);
-    ctx.globalAlpha=0.78;
+    ctx.globalAlpha = 0.78;
+
+    const stampColor = '#a32632';
+
+    // VẼ 3 VÒNG TRÒN
     for(const r of [115,106,73]){
       ctx.beginPath();
       ctx.arc(0,0,r,0,2*Math.PI);
-      ctx.strokeStyle='#a32632';
-      ctx.lineWidth=r===115?5:2;
-      ctx.setLineDash(r===106?[5,4]:[]);
+      ctx.strokeStyle = stampColor;
+      ctx.lineWidth = r === 115 ? 5 : 2;
+      ctx.setLineDash(r === 106 ? [5,4] : []);
       ctx.stroke();
     }
-    write('★',0,-46,30,50,red);
-    write('★',0,48,23,50,red);
-    box(-101,-22,202,44,6,'white',red,3);
-    write('XÁC THỰC QUY TRÌNH',0,2,20,190,red);
+
+    ctx.setLineDash([]);
+
+    // HÀM VẼ CHỮ CONG
+    function curvedText(text,radius,centerAngle,fontSize,spacing,bottom=false){
+      ctx.save();
+
+      ctx.font = `bold ${fontSize}px Arial`;
+      ctx.fillStyle = stampColor;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      const chars = Array.from(text.normalize('NFC'));
+
+      const widths = chars.map(
+        char => ctx.measureText(char).width + spacing
+      );
+
+      const totalWidth = widths.reduce((a,b)=>a+b,0);
+      const direction = bottom ? -1 : 1;
+
+      let angle = centerAngle -
+        direction * totalWidth / (2 * radius);
+
+      chars.forEach((char,i)=>{
+        const step = widths[i] / radius;
+
+        angle += direction * step / 2;
+
+        ctx.save();
+
+        ctx.translate(
+          Math.cos(angle) * radius,
+          Math.sin(angle) * radius
+        );
+
+        ctx.rotate(
+          angle + (bottom ? -Math.PI/2 : Math.PI/2)
+        );
+
+        ctx.fillText(char,0,0);
+
+        ctx.restore();
+
+        angle += direction * step / 2;
+      });
+
+      ctx.restore();
+    }
+
+    // CHỮ CONG PHÍA TRÊN
+    curvedText(
+      'CHỨNG THỰC AN TOÀN',
+      89,
+      -Math.PI/2,
+      15,
+      2.5
+    );
+
+    // CHỮ CONG PHÍA DƯỚI
+    curvedText(
+      'ISLE OF MAN GSC',
+      89,
+      Math.PI/2,
+      15,
+      2.5,
+      true
+    );
+
+    // NỘI DUNG BÊN TRONG
+    write('GSC',0,-46,30,55,stampColor);
+    write('★',0,48,23,50,stampColor);
+
+    // KHUNG CHỮ NGANG
+    box(-101,-22,202,44,6,'white',stampColor,3);
+
+    write(
+      'XÁC THỰC QUY TRÌNH',
+      0,2,20,190,stampColor
+    );
+
     ctx.restore();
-    write('GIÁM ĐỐC THẨM ĐỊNH QUỐC TẾ',838,220,24,465,navy,700,'right');
+
+    // CHỨC DANH
+    write(
+      'GIÁM ĐỐC THẨM ĐỊNH QUỐC TẾ',
+      838,220,24,465,navy,700,'right'
+    );
   });
 }
 function render(){
