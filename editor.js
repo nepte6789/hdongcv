@@ -52,6 +52,30 @@ get('newCodes').onclick=()=>{
   render();
   message.textContent='';
 };
+// Canvas fallback HTML is not painted by the browser. Draw both groups into the PNG.
+function paintGroup(selector, draw){
+  const {x,y}=canvas.querySelector(selector).dataset;
+  ctx.save();
+  ctx.translate(Number(x),Number(y));
+  draw();
+  ctx.restore();
+}
+function drawHeaderRight(){
+  get('previewIp').textContent=ip;
+  paintGroup('.preview-header-right',()=>{
+    box(117,25,703,74,14,'#ffebec');
+    write(get('previewNotice').textContent,468,63,35,670,red);
+    write(get('ipLabel').textContent,516,163,25,115,navy,700,'right');
+    box(534,134,284,56,17,navy);
+    write(get('previewIp').textContent,676,164,29,260,'#ffe6ad');
+  });
+}
+function drawFooterRight(){
+  get('previewReference').textContent=reference;
+  paintGroup('.preview-footer-right',()=>{
+    write(get('previewReference').textContent,798,143,46,650,navy,700,'right','"Courier New", "Liberation Mono", monospace');
+  });
+}
 function render(){
   const site=get('site').value.trim()||'V79';
   const done=labels.map((_,i)=>get('status'+i).selectedIndex);
@@ -67,11 +91,7 @@ function render(){
   write('HỆ THỐNG '+site,248,144,28,320,navy,700,'left');
   box(76,205,265,56,28,'#e8f7ff','#b5d3df');
   write(get('old').value+'   →   '+site,208,235,26,238,blue);
-  box(757,89,703,74,14,'#ffebec');
-  write('BẢN XEM TRƯỚC · CHƯA XÁC THỰC',1108,127,35,670,red);
-  write('MÃ IP:',1156,227,25,115,navy,700,'right');
-  box(1174,198,284,56,17,navy);
-  write(ip,1316,228,29,260,'#ffe6ad');
+  drawHeaderRight();
   box(76,282,1384,2,0,'#d3dee6');
   box(76,308,1384,158,30,'#eaf6ff','#c4d7e2');
   write('CHỨNG THỰC CHUYỂN ĐỔI VIP '+site,768,363,54,1320);
@@ -108,7 +128,7 @@ function render(){
   if(qr.naturalWidth)ctx.drawImage(qr,88,1620,231,231);
   box(360,1675,1095,122,24,'#edf6fc','#c4d7e2');
   write('MÃ ĐỐI SOÁT:',393,1737,34,325,navy,700,'left');
-  write(reference,1418,1737,46,650,navy,700,'right','"Courier New", "Liberation Mono", monospace');
+  drawFooterRight();
 }
 const message=document.querySelector('output');
 document.querySelector('form').oninput=()=>{message.textContent='';render()};

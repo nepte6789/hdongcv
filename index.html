@@ -25,8 +25,6 @@ span{font-size:13px;color:#a4b5ce}
 canvas{width:100%;display:block;border-radius:14px;margin-top:18px;box-shadow:0 15px 40px #0004}
 output{display:block;color:#8fe2cd;font-size:14px;margin-top:8px}
 @media(max-width:850px){body{display:block}main{padding:20px 12px}input,select{padding:11px 7px}}
-.preview-header-right,
-.preview-footer-right{margin-left:auto;width:50%;text-align:right;overflow-wrap:anywhere}
 </style>
 <aside>
 <small>HTCV / EDITOR</small>
@@ -46,9 +44,15 @@ output{display:block;color:#8fe2cd;font-size:14px;margin-top:8px}
 <header><div><small>LIVE PREVIEW</small><h2>Phiếu chuyển đổi</h2><span>Khổ dọc 4:5</span></div>
 <button id="copy" disabled>Copy hình ảnh</button></header>
 <output role="status"></output>
-<div class="preview-header-right"></div>
-<canvas width="1536" height="1920" aria-label="Bản xem trước phiếu chuyển đổi"></canvas>
-<div class="preview-footer-right"></div>
+<canvas width="1536" height="1920" aria-label="Bản xem trước phiếu chuyển đổi">
+  <div class="preview-header-right" data-x="640" data-y="64">
+    <span id="previewNotice">BẢN XEM TRƯỚC · CHƯA XÁC THỰC</span>
+    <span id="ipLabel">MÃ IP:</span> <span id="previewIp"></span>
+  </div>
+  <div class="preview-footer-right" data-x="620" data-y="1594">
+    <span id="previewReference"></span>
+  </div>
+</canvas>
 </article></main>
 <script src="editor.js"></script>
 </html>
