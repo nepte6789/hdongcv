@@ -57,14 +57,13 @@ function paintGroup(selector, draw){
   const {x,y}=canvas.querySelector(selector).dataset;
   ctx.save();
   ctx.translate(Number(x),Number(y));
-  draw();
-  ctx.restore();
+  try { draw(); } finally { ctx.restore(); }
 }
 function drawHeaderRight(){
   get('previewIp').textContent=ip;
   paintGroup('.preview-header-right',()=>{
     box(115,0,703,46,12,'#ffebec');
-    write(get('previewNotice').textContent,466,24,26,675,red);
+    write(get('previewNotice')?.textContent?.trim() || 'BẢN XEM TRƯỚC · CHƯA XÁC THỰC',466,24,26,675,red);
     write('○  LICENSED & REGULATED BY',818,71,24,780,'#927b54',700,'right');
     write('Isle of Man GSC (Gambling Supervision Commission)',818,106,29,800,navy,700,'right');
     write('ISLE OF MAN • BRITISH CROWN DEPENDENCY',818,141,21,790,'#687580',700,'right','monospace');
@@ -96,7 +95,7 @@ function drawFooterRight(){
     write('★',0,-46,30,50,red);
     write('★',0,48,23,50,red);
     box(-101,-22,202,44,6,'white',red,3);
-    write('CHƯA XÁC THỰC',0,2,20,190,red);
+    write('XÁC THỰC QUY TRÌNH',0,2,20,190,red);
     ctx.restore();
     write('GIÁM ĐỐC THẨM ĐỊNH QUỐC TẾ',838,220,24,465,navy,700,'right');
   });
