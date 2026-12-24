@@ -63,7 +63,7 @@ function drawHeaderRight(){
   get('previewIp').textContent=ip;
   paintGroup('.preview-header-right',()=>{
     box(115,0,703,46,12,'#ffebec');
-    write(get('previewNotice')?.textContent?.trim() || 'CẬP NHẬT QUÁ TRÌNH THEO THỜI GIAN THỰC',466,24,26,675,red);
+    write(get('previewNotice')?.textContent?.trim() || 'CHƯA XÁC THỰC',466,24,26,675,red);
     write('○  LICENSED & REGULATED BY',818,71,24,780,'#927b54',700,'right');
     write('Isle of Man GSC (Gambling Supervision Commission)',818,106,29,800,navy,700,'right');
     write('ISLE OF MAN • BRITISH CROWN DEPENDENCY',818,141,21,790,'#687580',700,'right','monospace');
